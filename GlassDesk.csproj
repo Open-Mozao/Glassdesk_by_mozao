@@ -1,0 +1,48 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- 基础框架：WPF / .NET 8 / Windows 桌面应用 -->
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>GlassDesk</AssemblyName>
+    <RootNamespace>GlassDesk</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Platforms>x64</Platforms>
+    <PlatformTarget>x64</PlatformTarget>
+
+    <!-- 运行基线：只面向 Windows 11 x64，自包含运行（不依赖机器上装的运行时） -->
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <!-- 阶段 8：exe 图标（资源管理器 / 任务栏 / Alt+Tab 共用同一 ico） -->
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <SatelliteResourceLanguages>zh-Hans;en</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <!-- 发布形态：仅在 Release 生效，Debug/日常构建保持可调试、快速 -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <PublishReadyToRun>true</PublishReadyToRun>
+    <PublishTrimmed>false</PublishTrimmed>
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+    <!-- 压缩单文件默认把托管程序集解压进进程内存（WPF 实测工作集 +105MB）。
+         改为启动时解压到 %TEMP% 缓存目录，保留 67MB 单文件体积的同时把工作集压回 128MB，
+         第二次启动复用缓存（约 2.3s）。追求极简启动可去掉本项，但内存会回到 235MB。 -->
+    <IncludeAllContentForSelfExtract>true</IncludeAllContentForSelfExtract>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- 阶段 8：图标作为 WPF 资源打进程序集，窗口 Icon="Assets/app.ico" 才能解析 -->
+    <Resource Include="Assets\app.ico" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- 阶段 1 不引入任何第三方包：单文件发布链路需要保持依赖面最小 -->
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window x:Class="GlassDesk.DockWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="GlassDesk Dock"
+        Icon="Assets/app.ico"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ShowInTaskbar="False"
+        Topmost="False"
+        ResizeMode="NoResize"
+        ShowActivated="False"
+        Focusable="False"
+        Width="560" Height="164"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        FontFamily="Microsoft YaHei UI, Segoe UI"
+        TextOptions.TextFormattingMode="Display">
+
+    <Grid x:Name="RootGrid" Background="Transparent"
+          MouseMove="RootGrid_MouseMove"
+          MouseLeave="RootGrid_MouseLeave"
+          MouseLeftButtonDown="Tray_MouseLeftButtonDown"
+          MouseLeftButtonUp="Tray_MouseLeftButtonUp"
+          LostMouseCapture="Tray_LostMouseCapture">
+
+        <!-- Dock 布局：Canvas 绝对定位，禁止 ItemsControl/WrapPanel -->
+        <Canvas x:Name="DockCanvas" Background="Transparent">
+
+            <!-- 托盘：居中圆角长条，位置/尺寸全部由 ApplyLayout 计算。
+                 Tray 自身 = 玻璃底色（色调 + 透明度，圆角由 CornerRadius 裁）；
+                 内部依次叠 噪点 / 内阴影 / 边缘高光 / 流动高光，全部落在圆角内。
+                 按压/拖动/点击手势挂在 RootGrid 上（图标是 Canvas 的兄弟节点，
+                 挂在 Tray 上会漏掉“按在图标上”的按下事件）。 -->
+            <Border x:Name="Tray"
+                     CornerRadius="24"
+                     BorderThickness="0"
+                     Background="Transparent"
+                     BorderBrush="Transparent"
+                     SnapsToDevicePixels="True"
+                     UseLayoutRounding="True">
+                <Grid x:Name="GlassLayers" IsHitTestVisible="False">
+                    <!-- 中层：噪点纹理（平铺，opacity = 噪点强度） -->
+                    <Border x:Name="GlassNoiseLayer"
+                            CornerRadius="{Binding CornerRadius, ElementName=Tray}"
+                            Opacity="0" />
+
+                    <!-- 内阴影：上/下 + 左/右 两个方向的暗角，避免只在上下压暗 -->
+                    <Border x:Name="GlassInnerShadowV"
+                            CornerRadius="{Binding CornerRadius, ElementName=Tray}"
+                            BorderThickness="10" />
+                    <Border x:Name="GlassInnerShadowH"
+                            CornerRadius="{Binding CornerRadius, ElementName=Tray}"
+                            BorderThickness="10" />
+
+                    <!-- 上层：1px 边缘高光（上亮下暗） -->
+                    <Border x:Name="GlassHighlightLayer"
+                            CornerRadius="{Binding CornerRadius, ElementName=Tray}"
+                            BorderThickness="1" />
+
+                    <!-- 顶层：流动高光（可关；按托盘圆角裁剪，压在图标之下） -->
+                    <Canvas x:Name="GlassFlowLayer" ClipToBounds="True" Opacity="0">
+                        <Border x:Name="FlowBand" Width="240" Height="999" IsHitTestVisible="False" />
+                    </Canvas>
+                </Grid>
+
+                <Border.ContextMenu>
+                    <ContextMenu x:Name="TrayMenu">
+                        <MenuItem Header="打开设置" Click="OpenSettingsMenu_Click" />
+                        <Separator />
+                        <MenuItem Header="锁定位置"
+                                  IsCheckable="True"
+                                  IsChecked="{Binding IsPositionLocked, Mode=TwoWay}" />
+                        <MenuItem Header="重置到默认位置" Click="ResetPositionMenu_Click" />
+                        <Separator />
+                        <MenuItem Header="退出 GlassDesk" Click="ExitMenu_Click" />
+                    </ContextMenu>
+                </Border.ContextMenu>
+            </Border>
+
+            <!-- 反光层：倒影/光斑都画在这里，并按托盘圆角裁掉出界部分 -->
+            <Canvas x:Name="ReflectionLayer" IsHitTestVisible="False" ClipToBounds="True" />
+        </Canvas>
+
+        <!-- 启动失败提示：图标上方弹出、不抢焦点、不参与命中测试，2 秒后自动收起。
+             放在 Popup 里而不是 RootGrid 里，是因为 Dock 窗口本身高度只够放托盘，
+             放大后的图标已经顶到窗口上沿，窗口内没有空间放提示条。 -->
+        <Popup x:Name="LaunchToast"
+               Placement="Top"
+               AllowsTransparency="True"
+               StaysOpen="True"
+               Focusable="False"
+               IsHitTestVisible="False"
+               PopupAnimation="Fade">
+            <Border CornerRadius="10"
+                    Padding="10,7"
+                    MaxWidth="300"
+                    IsHitTestVisible="False"
+                    Background="#E61C1C1C"
+                    BorderBrush="#33FFFFFF"
+                    BorderThickness="1">
+                <StackPanel>
+                    <TextBlock x:Name="LaunchToastTitle"
+                               FontSize="12"
+                               FontWeight="SemiBold"
+                               Foreground="#F2FFFFFF"
+                               TextTrimming="CharacterEllipsis" />
+                    <TextBlock x:Name="LaunchToastBody"
+                               FontSize="11"
+                               Foreground="#D9FFFFFF"
+                               TextWrapping="Wrap"
+                               MaxWidth="280"
+                               Margin="0,2,0,0" />
+                </StackPanel>
+            </Border>
+        </Popup>
+    </Grid>
+</Window>
+
+

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Application x:Class="GlassDesk.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             ShutdownMode="OnMainWindowClose">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <!-- 运行时由 ThemeService 依据系统主题替换为 Dark.xaml / Light.xaml -->
+                <ResourceDictionary Source="pack://application:,,,/Themes/Dark.xaml" />
+                <!-- 设置界面统一视觉规范（间距 / 字体 / 卡片 / 控件样式） -->
+                <ResourceDictionary Source="pack://application:,,,/Styles/SettingsUi.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>
